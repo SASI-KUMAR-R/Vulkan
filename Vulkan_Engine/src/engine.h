@@ -2,52 +2,53 @@
 #include "config.h"
 #include "frame.h"
 
-class Engine {
+class Engine
+{
 
 public:
-
 	Engine();
 
 	~Engine();
 
 private:
-
-	//whether to print debug messages in functions
+	// whether to print debug messages in functions
 	bool debugMode = true;
 
-	//glfw-related variables
-	int width{ 640 };
-	int height{ 480 };
-	GLFWwindow* window{ nullptr };
+	// glfw-related variables
+	int width{640};
+	int height{480};
+	GLFWwindow *window{nullptr};
 
-	//instance-related variables
-	vk::Instance instance{ nullptr };
-	vk::DebugUtilsMessengerEXT debugMessenger{ nullptr };
+	// instance-related variables
+	vk::Instance instance{nullptr};
+	vk::DebugUtilsMessengerEXT debugMessenger{nullptr};
 	vk::detail::DispatchLoaderDynamic dldi;
 	vk::SurfaceKHR surface;
 
-	//device-related variables
-	vk::PhysicalDevice physicalDevice{ nullptr };
-	vk::Device device{ nullptr };
-	vk::Queue graphicsQueue{ nullptr };
-	vk::Queue presentQueue{ nullptr };
-	vk::SwapchainKHR swapchain{ nullptr };
+	// device-related variables
+	vk::PhysicalDevice physicalDevice{nullptr};
+	vk::Device device{nullptr};
+	vk::Queue graphicsQueue{nullptr};
+	vk::Queue presentQueue{nullptr};
+	vk::SwapchainKHR swapchain{nullptr};
 	std::vector<vkUtil::SwapChainFrame> swapchainFrames;
 	vk::Format swapchainFormat;
 	vk::Extent2D swapchainExtent;
 
-	//pipeline related variables
-	
+	// pipeline related variables
+	vk::PipelineLayout layout;
+	vk::RenderPass renderpass;
+	vk::Pipeline pipeline;
 
-	//glfw setup
+	// glfw setup
 	void build_glfw_window();
 
-	//instance setup
+	// instance setup
 	void make_instance();
 
-	//device setup
+	// device setup
 	void make_device();
 
-	//pipeline setup 
+	// pipeline setup
 	void make_pipeline();
 };

@@ -32,25 +32,25 @@ void Engine::build_glfw_window() {
 	glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
 
 	//GLFWwindow* glfwCreateWindow (int width, int height, const char *title, GLFWmonitor *monitor, GLFWwindow *share)
-    window = glfwCreateWindow(
-        width,
-        height,
-        "Vulkan",
-        nullptr,
-        nullptr);
+	window = glfwCreateWindow(
+		width,
+		height,
+		"Vulkan",
+		nullptr,
+		nullptr);
 
-    if (window == nullptr)
-    {
-        glfwTerminate();
-        throw std::runtime_error("Failed to create GLFW window.");
-    }
+	if (window == nullptr)
+	{
+		glfwTerminate();
+		throw std::runtime_error("Failed to create GLFW window.");
+	}
 }
 
 void Engine::make_instance() {
 
 	instance = vkInit::make_instance(debugMode, "ID Tech 12");
-    dldi = vk::detail::DispatchLoaderDynamic(instance,vkGetInstanceProcAddr);
-    if (debugMode) {
+	dldi = vk::detail::DispatchLoaderDynamic(instance, vkGetInstanceProcAddr);
+	if (debugMode) {
 		debugMessenger = vkInit::make_debug_messenger(instance, dldi);
 	}
 	VkSurfaceKHR c_style_surface;
@@ -70,7 +70,7 @@ void Engine::make_device() {
 
 	physicalDevice = vkInit::choose_physical_device(instance, debugMode);
 	device = vkInit::create_logical_device(physicalDevice, surface, debugMode);
-	std::array<vk::Queue,2> queues = vkInit::get_queues(physicalDevice, device, surface, debugMode);
+	std::array<vk::Queue, 2> queues = vkInit::get_queues(physicalDevice, device, surface, debugMode);
 	graphicsQueue = queues[0];
 	presentQueue = queues[1];
 	vkInit::SwapChainBundle bundle = vkInit::create_swapchain(device, physicalDevice, surface, width, height, debugMode);
@@ -80,15 +80,19 @@ void Engine::make_device() {
 	swapchainExtent = bundle.extent;
 }
 
-void Engine::make_pipeline()
-{
+void Engine::make_pipeline() {
+
 	vkInit::GraphicsPipeLineInBundle specification = {};
-	specification.device = device ; 
-	specification.vertexFilePath = "src/shaders/vert.spv" ; 
+	specification.device = device;
+	specification.vertexFilePath = "src/shaders/vert.spv";
 	specification.fragmentFilePath = "src/shaders/frag.spv";
-	specification.swapchainExtent = swapchainExtent ; 
+	specification.swapchainExtent = swapchainExtent;
+	specification.swapchainImageFormat = swapchainFormat;
 
 	vkInit::GraphicsPipeLineOutBundle output = vkInit::make_graphics_pipeline(specification, debugMode);
+	layout = output.layout;
+	renderpass = output.renderpass;
+	pipeline = output.pipeline;
 }
 
 Engine::~Engine() {
@@ -97,7 +101,13 @@ Engine::~Engine() {
 		std::cout << "Goodbye see you!\n";
 	}
 
-	for (vkUtil::SwapChainFrame frame : swapchainFrames) {
+	device.waitIdle();
+
+	device.destroyPipeline(pipeline);
+	device.destroyPipelineLayout(layout);
+	device.destroyRenderPass(renderpass);
+
+	for (vkUtil::SwapChainFrame& frame : swapchainFrames) {
 		device.destroyImageView(frame.imageView);
 	}
 
@@ -109,9 +119,9 @@ Engine::~Engine() {
 		instance.destroyDebugUtilsMessengerEXT(debugMessenger, nullptr, dldi);
 	}
 	/*
-	* from vulkan_funcs.hpp:
-	* 
-	* void Instance::destroy( Optional<const VULKAN_HPP_NAMESPACE::AllocationCallbacks> allocator = nullptr,
+	- from vulkan_funcs.hpp:
+	- 
+	- void Instance::destroy( Optional<const VULKAN_HPP_NAMESPACE::AllocationCallbacks> allocator = nullptr,
                                             Dispatch const & d = ::vk::getDispatchLoaderStatic())
 	*/
 	instance.destroy();
