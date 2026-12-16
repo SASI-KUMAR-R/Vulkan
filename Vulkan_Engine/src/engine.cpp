@@ -4,6 +4,9 @@
 #include "device.h"
 #include "swapchain.h"
 #include "pipeline.h"
+#include "framebuffer.h"
+#include "commands.h"
+#include "sync.h"
 
 Engine::Engine() {
 
@@ -18,6 +21,8 @@ Engine::Engine() {
 	make_device();
 
 	make_pipeline(); 
+
+	finalize_setup();
 }
 
 void Engine::build_glfw_window() {
@@ -95,6 +100,16 @@ void Engine::make_pipeline() {
 	pipeline = output.pipeline;
 }
 
+void Engine::finalize_setup()
+{
+	vkInit::framebufferInput frameBufferInput;
+	frameBufferInput.device = device;
+	frameBufferInput.renderpass = renderpass;
+	frameBufferInput.swapchainExtent = swapchainExtent;
+
+	vkInit::make_framebuffers(frameBufferInput,swapchainFrames,debugMode);
+}
+
 Engine::~Engine() {
 
 	if (debugMode) {
@@ -109,6 +124,7 @@ Engine::~Engine() {
 
 	for (vkUtil::SwapChainFrame& frame : swapchainFrames) {
 		device.destroyImageView(frame.imageView);
+		device.destroyFramebuffer(frame.frameBuffer);
 	}
 
 	device.destroySwapchainKHR(swapchain);

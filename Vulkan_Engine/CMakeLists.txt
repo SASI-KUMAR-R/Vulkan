@@ -21,6 +21,10 @@ add_executable(Vulkan_Engine
     src/queue_families.h
     src/shaders.h
     src/pipeline.h
+    src/commands.h
+    src/sync.h
+    src/app.h
+    src/app.cpp
 )
 
 target_link_libraries(Vulkan_Engine PRIVATE
